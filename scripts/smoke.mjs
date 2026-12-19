@@ -28,7 +28,7 @@ await page.locator('input[type="password"]').first().fill('Passw0rd123')
 await page.locator('input[type="password"]').nth(1).fill('Passw0rd123')
 await shot('02-register')
 await page.click('button:has-text("ثبت‌نام و ورود به بازی")')
-await page.waitForURL('http://localhost:5173/', { timeout: 10000 })
+await page.waitForURL('**/dashboard', { timeout: 10000 })
 await page.waitForTimeout(1500)
 await shot('03-dashboard')
 
@@ -114,21 +114,21 @@ await page.click('a:has-text("گزارش عملکرد")')
 await page.waitForTimeout(900)
 await shot('21-reports')
 
-// درباره ما
-await page.click('a:has-text("درباره ما")')
-await page.waitForTimeout(1200)
-await shot('22-about')
-
-// تم روشن
+// تم روشن (داخل محیط بازی)
 await page.click('button[aria-label="تغییر تم"]')
 await page.waitForTimeout(400)
 await page.click('button:has-text("روشن")')
 await page.waitForTimeout(800)
 await shot('23-light-mode')
 
+// درباره ما (صفحه عمومی)
+await page.goto('http://localhost:5173/about', { waitUntil: 'networkidle' })
+await page.waitForTimeout(1200)
+await shot('22-about')
+
 // موبایل
 await page.setViewportSize({ width: 390, height: 844 })
-await page.goto('http://localhost:5173/', { waitUntil: 'networkidle' })
+await page.goto('http://localhost:5173/dashboard', { waitUntil: 'networkidle' })
 await page.waitForTimeout(1200)
 await shot('24-mobile-dashboard')
 await page.click('button[aria-label="باز کردن منو"]')

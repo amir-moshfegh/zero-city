@@ -8,6 +8,7 @@ import { useAuth } from '../../store/authStore'
 import { useUi } from '../../store/uiStore'
 import { Button, Field, Icon, Spinner } from '../../components/ui'
 import { Logo } from '../../components/layout/Sidebar'
+import ThemeToggle from '../../components/layout/ThemeToggle'
 import { validatePasswordStrength } from '../../services/authService'
 
 /* ---------- اسکیماهای اعتبارسنجی ---------- */
@@ -47,6 +48,9 @@ function AuthShell({ title, subtitle, children }: { title: string; subtitle: str
       <div className="app-bg pointer-events-none absolute inset-0" />
       <div className="grid-overlay pointer-events-none absolute inset-0" />
       <div className="pointer-events-none absolute -top-32 right-1/3 h-96 w-96 rounded-full bg-accent/15 blur-3xl" />
+
+      {/* تغییر تم روشن / تاریک — بدون نیاز به ورود */}
+      <ThemeToggle className="absolute left-4 top-4 z-20" />
 
       <div className="relative z-10 grid w-full max-w-5xl overflow-hidden rounded-3xl border border-border/70 bg-surface/60 shadow-card backdrop-blur-2xl lg:grid-cols-2">
         {/* پنل برند */}
@@ -127,7 +131,30 @@ function LoginPage() {
     setLoading(false)
     if (res.ok) {
       pushToast({ title: 'خوش آمدید', description: 'ورود با موفقیت انجام شد.', kind: 'success' })
-      navigate('/')
+      navigate('/dashboard')
+    } else {
+      setServerError(res.error ?? 'خطای ناشناخته')
+    }
+  }
+
+  // ورود سریع با حساب نمایشی — بدون نیاز به ثبت‌نام
+  const demoLogin = async () => {
+    setLoading(true)
+    setServerError(null)
+    const { users, register: registerUser } = useAuth.getState()
+    if (!users.some((u) => u.username === 'demo')) {
+      const r = await registerUser({ name: 'فرمانده نمایشی', username: 'demo', email: 'demo@zero.city', password: 'Demo1234' })
+      if (!r.ok) {
+        setLoading(false)
+        setServerError(r.error ?? 'خطا در ساخت حساب نمایشی')
+        return
+      }
+    }
+    const res = await login('demo', 'Demo1234')
+    setLoading(false)
+    if (res.ok) {
+      pushToast({ title: 'ورود سریع انجام شد', description: 'با حساب نمایشی وارد شدی.', kind: 'success' })
+      navigate('/dashboard')
     } else {
       setServerError(res.error ?? 'خطای ناشناخته')
     }
@@ -159,6 +186,10 @@ function LoginPage() {
           {loading ? <Spinner size={18} /> : <Icon name="LogIn" size={18} />}
           ورود
         </Button>
+        <Button type="button" variant="outline" className="w-full" size="lg" disabled={loading} onClick={demoLogin}>
+          <Icon name="Zap" size={18} />
+          ورود سریع با حساب نمایشی
+        </Button>
       </form>
 
       <div className="mt-5 flex items-center justify-between text-sm">
@@ -169,9 +200,6 @@ function LoginPage() {
           ثبت‌نام کاربر جدید
         </Link>
       </div>
-      <p className="mt-6 rounded-xl border border-border/60 bg-surface/50 p-3 text-[11px] leading-5 text-muted">
-        نسخه نمایشی: احراز هویت به‌صورت محلی در مرورگر انجام می‌شود و رمز عبور با الگوریتم SHA-256 هش می‌شود. داده‌های هر کاربر کاملاً جدا ذخیره می‌شود.
-      </p>
     </AuthShell>
   )
 }
@@ -199,7 +227,7 @@ function RegisterPage() {
     setLoading(false)
     if (res.ok) {
       pushToast({ title: 'حساب کاربری ساخته شد', description: 'به مرکز فرماندهی ZERO CITY خوش آمدید!', kind: 'success' })
-      navigate('/')
+      navigate('/dashboard')
     } else {
       setServerError(res.error ?? 'خطای ناشناخته')
     }
@@ -320,6 +348,8 @@ function ForgotPage() {
 }
 
 export default function AuthPages() {
+  const uid = useAuth((s) => s.currentUserId)
+  if (uid) return <Navigate to="/dashboard" replace />
   return (
     <Routes>
       <Route path="login" element={<LoginPage />} />

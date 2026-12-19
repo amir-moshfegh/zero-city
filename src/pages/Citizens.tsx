@@ -148,7 +148,7 @@ function ChatModal({ character, onClose }: { character: Character; onClose: () =
   const scenarios = SCENARIOS[character.id] ?? []
   const [scenarioIdx, setScenarioIdx] = useState(0)
   const [chosen, setChosen] = useState<number | null>(null)
-  const [showTranslation, setShowTranslation] = useState(true)
+  const [showTranslation, setShowTranslation] = useState(false)
 
   const scenario = scenarios[scenarioIdx]
   const trust = state?.trust ?? 50
@@ -234,7 +234,7 @@ function ChatModal({ character, onClose }: { character: Character; onClose: () =
                   <div className="flex items-start justify-between gap-3">
                     <div dir="ltr" className="text-left">
                       <p className="text-sm font-semibold leading-7"><En>{opt.text}</En></p>
-                      <p className="mt-0.5 text-xs text-muted">{opt.translation}</p>
+                      {showTranslation && <p className="mt-0.5 text-xs text-muted">{opt.translation}</p>}
                     </div>
                     {revealed && isChosen && (
                       <Badge tone={opt.quality === 'best' ? 'success' : opt.quality === 'ok' ? 'warning' : 'danger'}>

@@ -25,7 +25,7 @@ export default function LanguageLearning() {
   const [showExample, setShowExample] = useState<Record<string, boolean>>({})
   const [dlgOpen, setDlgOpen] = useState<string | null>(null)
   const [msgOpen, setMsgOpen] = useState<string | null>(null)
-  const [showMsgFa, setShowMsgFa] = useState(true)
+  const [showMsgFa, setShowMsgFa] = useState(false)
   const [showDlgFa, setShowDlgFa] = useState<Record<string, boolean>>({})
   const [exLevel, setExLevel] = useState<number>(0)
   const [picked, setPicked] = useState<Record<string, number>>({})
@@ -221,7 +221,7 @@ export default function LanguageLearning() {
           <Modal open={!!dlgOpen} onClose={() => setDlgOpen(null)} title="مکالمه انگلیسی" subtitle="ترجمه فارسی به‌عنوان راهنما در دسترس است" wide>
             {dlgOpen && (() => {
               const d = DIALOGUES.find((x) => x.id === dlgOpen)!
-              const showFa = showDlgFa[d.id] ?? true
+              const showFa = showDlgFa[d.id] ?? false
               return (
                 <div>
                   <div className="mb-4 flex items-center justify-between">

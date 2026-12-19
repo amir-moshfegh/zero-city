@@ -12,10 +12,10 @@ await page.fill('input[placeholder="you@example.com"]', 'audit@example.com')
 await page.locator('input[type="password"]').first().fill('Passw0rd123')
 await page.locator('input[type="password"]').nth(1).fill('Passw0rd123')
 await page.click('button:has-text("ثبت‌نام و ورود به بازی")')
-await page.waitForURL('http://localhost:5173/')
+await page.waitForURL('**/dashboard')
 await page.waitForTimeout(800)
 
-const routes = ['/', '/city-map', '/missions', '/management', '/buildings', '/citizens', '/language', '/achievements', '/reports', '/settings', '/about', '/profile']
+const routes = ['/', '/guide', '/about', '/dashboard', '/dashboard/city-map', '/dashboard/missions', '/dashboard/management', '/dashboard/buildings', '/dashboard/citizens', '/dashboard/language', '/dashboard/achievements', '/dashboard/reports', '/dashboard/settings', '/dashboard/profile']
 console.log('--- موبایل ۳۹۰px: بررسی Overflow افقی ---')
 for (const r of routes) {
   await page.goto('http://localhost:5173' + r, { waitUntil: 'networkidle' })
@@ -44,7 +44,7 @@ const contrast = async () =>
   })
 
 console.log('--- کنتراست متن پایه ---')
-await page.goto('http://localhost:5173/', { waitUntil: 'networkidle' })
+await page.goto('http://localhost:5173/dashboard', { waitUntil: 'networkidle' })
 await page.waitForTimeout(600)
 const darkContrast = await contrast()
 await page.click('button[aria-label="تغییر تم"]')

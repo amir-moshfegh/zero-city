@@ -24,12 +24,12 @@ function MissionPlayModal({ mission, onClose }: { mission: Mission; onClose: () 
   const advanceMission = useGame((s) => s.advanceMission)
   const [chosen, setChosen] = useState<number | null>(null)
   const [finished, setFinished] = useState(false)
-  const [showTranslation, setShowTranslation] = useState(true)
+  const [showTranslation, setShowTranslation] = useState(false)
 
   useEffect(() => {
     setChosen(null)
     setFinished(false)
-    setShowTranslation(true)
+    setShowTranslation(false)
   }, [mission.id])
 
   if (!mp) return null
@@ -185,7 +185,7 @@ function MissionPlayModal({ mission, onClose }: { mission: Mission; onClose: () 
                       <div className="flex items-start justify-between gap-3">
                         <div dir="ltr" className="text-left">
                           <p className="text-sm font-semibold leading-7">{opt.text}</p>
-                          <p className="mt-0.5 text-xs text-muted">{opt.translation}</p>
+                          {showTranslation && <p className="mt-0.5 text-xs text-muted">{opt.translation}</p>}
                         </div>
                         {revealed && isChosen && (
                           <Badge tone={opt.quality === 'best' ? 'success' : opt.quality === 'ok' ? 'warning' : 'danger'}>
@@ -214,6 +214,10 @@ function MissionPlayModal({ mission, onClose }: { mission: Mission; onClose: () 
                   )
                 })}
               </div>
+
+              {!showTranslation && (
+                <p className="mt-3 text-[11px] text-muted">ترجمه‌ها مخفی هستند — برای دیدن همه ترجمه‌ها، دکمه «نمایش ترجمه» را بزنید.</p>
+              )}
 
               {chosen !== null && (
                 <div className="mt-5 flex justify-start">

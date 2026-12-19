@@ -10,18 +10,17 @@ import type { ThemeMode } from '../../types'
 import { Logo } from './Sidebar'
 
 const PAGE_TITLES: Record<string, string> = {
-  '/': 'داشبورد فرماندهی',
-  '/city-map': 'نقشه شهر',
-  '/missions': 'مأموریت‌ها',
-  '/management': 'مدیریت شهر',
-  '/buildings': 'ساختمان‌ها',
-  '/citizens': 'شهروندان و شخصیت‌ها',
-  '/language': 'آموزش زبان انگلیسی',
-  '/achievements': 'دستاوردها',
-  '/reports': 'گزارش عملکرد',
-  '/settings': 'تنظیمات',
-  '/about': 'درباره ما',
-  '/profile': 'پروفایل کاربر',
+  '/dashboard': 'داشبورد فرماندهی',
+  '/dashboard/city-map': 'نقشه شهر',
+  '/dashboard/missions': 'مأموریت‌ها',
+  '/dashboard/management': 'مدیریت شهر',
+  '/dashboard/buildings': 'ساختمان‌ها',
+  '/dashboard/citizens': 'شهروندان و شخصیت‌ها',
+  '/dashboard/language': 'آموزش زبان انگلیسی',
+  '/dashboard/achievements': 'دستاوردها',
+  '/dashboard/reports': 'گزارش عملکرد',
+  '/dashboard/settings': 'تنظیمات',
+  '/dashboard/profile': 'پروفایل کاربر',
 }
 
 const THEME_OPTIONS: { id: ThemeMode; label: string; icon: string }[] = [
@@ -48,7 +47,7 @@ export default function Header() {
   const level = levelFromXp(xp)
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/60 bg-base/70 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-border/60 bg-app/70 backdrop-blur-xl">
       <div className="flex h-16 items-center gap-2 px-3 sm:gap-3 sm:px-5 lg:px-7">
         <button
           className="grid h-11 w-11 place-items-center rounded-xl text-muted hover:bg-surface/70 hover:text-text lg:hidden btn-focus"
@@ -202,14 +201,14 @@ export default function Header() {
                     <p className="truncate text-[11px] text-muted" dir="ltr">{user?.email}</p>
                   </div>
                   <Link
-                    to="/profile"
+                    to="/dashboard/profile"
                     onClick={close}
                     className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-muted transition hover:bg-surface/70 hover:text-text btn-focus"
                   >
                     <Icon name="User" size={16} /> پروفایل کاربر
                   </Link>
                   <Link
-                    to="/settings"
+                    to="/dashboard/settings"
                     onClick={close}
                     className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-muted transition hover:bg-surface/70 hover:text-text btn-focus"
                   >

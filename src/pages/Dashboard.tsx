@@ -78,21 +78,21 @@ export default function Dashboard() {
               </p>
               <div className="mt-5 flex flex-wrap gap-2.5">
                 {nextMission ? (
-                  <Link to="/missions">
+                  <Link to="/dashboard/missions">
                     <Button>
                       <Icon name="Play" size={16} />
                       {missions[nextMission.id]?.status === 'active' ? 'ادامه مأموریت' : 'شروع مأموریت'}: {nextMission.title}
                     </Button>
                   </Link>
                 ) : (
-                  <Link to="/missions">
+                  <Link to="/dashboard/missions">
                     <Button>
                       <Icon name="Trophy" size={16} />
                       همه مأموریت‌ها تکمیل شد
                     </Button>
                   </Link>
                 )}
-                <Link to="/management">
+                <Link to="/dashboard/management">
                   <Button variant="secondary" className="!bg-white/10 !text-white !border-white/20 hover:!bg-white/20">
                     <Icon name="SlidersHorizontal" size={16} />
                     مدیریت شهر
@@ -228,7 +228,7 @@ export default function Dashboard() {
                   const totalSteps = m.steps.length
                   const done = mp.status === 'completed' ? totalSteps : mp.stepIndex
                   return (
-                    <Link key={m.id} to="/missions" className="block">
+                    <Link key={m.id} to="/dashboard/missions" className="block">
                       <div className="rounded-xl border border-border/70 bg-surface/50 p-3.5 transition hover:border-accent/40 hover:bg-surface">
                         <div className="flex items-center justify-between gap-2">
                           <p className="truncate text-sm font-bold">{m.title}</p>
@@ -243,7 +243,7 @@ export default function Dashboard() {
                   )
                 })}
             </div>
-            <Link to="/missions" className="mt-4">
+            <Link to="/dashboard/missions" className="mt-4">
               <Button variant="outline" className="w-full" size="sm">
                 مشاهده همه مأموریت‌ها
                 <Icon name="ChevronLeft" size={15} />

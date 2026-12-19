@@ -7,17 +7,18 @@ import { cx, faNum } from '../../utils/helpers'
 import { MISSION_CATEGORY_LABEL } from '../../data/missions'
 
 export const NAV_ITEMS = [
-  { to: '/', label: 'داشبورد', icon: 'LayoutDashboard', end: true },
-  { to: '/city-map', label: 'نقشه شهر', icon: 'Map' },
-  { to: '/missions', label: 'مأموریت‌ها', icon: 'Target' },
-  { to: '/management', label: 'مدیریت شهر', icon: 'SlidersHorizontal' },
-  { to: '/buildings', label: 'ساختمان‌ها', icon: 'Building2' },
-  { to: '/citizens', label: 'شهروندان', icon: 'Users' },
-  { to: '/language', label: 'آموزش زبان', icon: 'Languages' },
-  { to: '/achievements', label: 'دستاوردها', icon: 'Trophy' },
-  { to: '/reports', label: 'گزارش عملکرد', icon: 'BarChart3' },
-  { to: '/settings', label: 'تنظیمات', icon: 'Settings' },
+  { to: '/dashboard', label: 'داشبورد', icon: 'LayoutDashboard', end: true },
+  { to: '/dashboard/language', label: 'آموزش زبان', icon: 'Languages' },
+  { to: '/dashboard/city-map', label: 'نقشه شهر', icon: 'Map' },
+  { to: '/dashboard/missions', label: 'مأموریت‌ها', icon: 'Target' },
+  { to: '/dashboard/management', label: 'مدیریت شهر', icon: 'SlidersHorizontal' },
+  { to: '/dashboard/buildings', label: 'ساختمان‌ها', icon: 'Building2' },
+  { to: '/dashboard/citizens', label: 'شهروندان', icon: 'Users' },
+  { to: '/dashboard/achievements', label: 'دستاوردها', icon: 'Trophy' },
+  { to: '/dashboard/reports', label: 'گزارش عملکرد', icon: 'BarChart3' },
+  { to: '/guide', label: 'راهنمای بازی', icon: 'BookOpen' },
   { to: '/about', label: 'درباره ما', icon: 'Globe' },
+  { to: '/dashboard/settings', label: 'تنظیمات', icon: 'Settings' },
 ]
 
 export function Logo({ compact }: { compact?: boolean }) {

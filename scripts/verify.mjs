@@ -26,7 +26,7 @@ const register = async (name, username, email, pw) => {
   await page.locator('input[type="password"]').first().fill(pw)
   await page.locator('input[type="password"]').nth(1).fill(pw)
   await page.click('button:has-text("ثبت‌نام و ورود به بازی")')
-  await page.waitForURL('http://localhost:5173/', { timeout: 10000 })
+  await page.waitForURL('**/dashboard', { timeout: 10000 })
   await page.waitForTimeout(900)
 }
 
@@ -35,7 +35,7 @@ const login = async (idf, pw) => {
   await page.fill('input[placeholder="commander"]', idf)
   await page.fill('input[placeholder="••••••••"]', pw)
   await page.click('button:has-text("ورود")')
-  await page.waitForURL('http://localhost:5173/', { timeout: 10000 })
+  await page.waitForURL('**/dashboard', { timeout: 10000 })
   await page.waitForTimeout(900)
 }
 
@@ -43,7 +43,7 @@ const login = async (idf, pw) => {
 await register('کاربر یک', 'user_one', 'one@example.com', 'Passw0rd123')
 let { state } = await readState()
 const moneyA0 = state.resources.money
-check('ثبت‌نام و ورود به داشبورد', page.url() === 'http://localhost:5173/')
+check('ثبت‌نام و ورود به داشبورد', page.url().includes('/dashboard'))
 check('منابع اولیه کاربر یک', moneyA0 === 3500, `money=${moneyA0}`)
 
 // تصمیم مدیریتی

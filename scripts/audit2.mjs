@@ -9,8 +9,8 @@ for (const w of [768, 1280]) {
   await p.locator('input[type="password"]').first().fill('Passw0rd123')
   await p.locator('input[type="password"]').nth(1).fill('Passw0rd123')
   await p.click('button:has-text("ثبت‌نام و ورود به بازی")')
-  await p.waitForURL('http://localhost:5173/')
-  const routes = ['/', '/city-map', '/missions', '/management', '/buildings', '/citizens', '/language', '/achievements', '/reports', '/settings', '/about', '/profile']
+  await p.waitForURL('**/dashboard')
+  const routes = ['/', '/guide', '/about', '/dashboard', '/dashboard/city-map', '/dashboard/missions', '/dashboard/management', '/dashboard/buildings', '/dashboard/citizens', '/dashboard/language', '/dashboard/achievements', '/dashboard/reports', '/dashboard/settings', '/dashboard/profile']
   const bad = []
   for (const r of routes) {
     await p.goto('http://localhost:5173' + r, { waitUntil: 'networkidle' })

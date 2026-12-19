@@ -5,7 +5,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        base: 'rgb(var(--c-bg) / <alpha-value>)',
+        app: 'rgb(var(--c-bg) / <alpha-value>)',
         surface: 'rgb(var(--c-surface) / <alpha-value>)',
         border: 'rgb(var(--c-border) / <alpha-value>)',
         text: 'rgb(var(--c-text) / <alpha-value>)',

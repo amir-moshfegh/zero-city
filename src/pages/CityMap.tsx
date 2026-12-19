@@ -97,7 +97,7 @@ function DistrictPanel({ id, onClose }: { id: string; onClose: () => void }) {
             <p className="mb-2 text-xs font-bold text-muted">مأموریت‌های مرتبط</p>
             <div className="space-y-1.5">
               {relatedMissions.map((m) => (
-                <Link key={m.id} to="/missions" className="flex items-center gap-2 rounded-lg border border-border/60 bg-surface/40 px-3 py-2 text-xs transition hover:border-accent/40">
+                <Link key={m.id} to="/dashboard/missions" className="flex items-center gap-2 rounded-lg border border-border/60 bg-surface/40 px-3 py-2 text-xs transition hover:border-accent/40">
                   <Icon name="Target" size={13} className="text-accent" />
                   {m.title}
                   <Badge tone={missions[m.id]?.status === 'active' ? 'accent' : 'muted'} className="mr-auto">
@@ -110,12 +110,12 @@ function DistrictPanel({ id, onClose }: { id: string; onClose: () => void }) {
         )}
 
         <div className="mt-5 flex gap-2">
-          <Link to="/buildings" className="flex-1">
+          <Link to="/dashboard/buildings" className="flex-1">
             <Button variant="outline" className="w-full" size="sm">
               <Icon name="Building2" size={14} /> ساختمان‌های منطقه
             </Button>
           </Link>
-          <Link to="/management" className="flex-1">
+          <Link to="/dashboard/management" className="flex-1">
             <Button variant="secondary" className="w-full" size="sm">
               <Icon name="SlidersHorizontal" size={14} /> تصمیم مدیریتی
             </Button>

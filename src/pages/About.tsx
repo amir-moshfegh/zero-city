@@ -2,14 +2,17 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { TEAM } from '../data/team'
 import { useGame } from '../store/gameStore'
-import { Card, Badge, Button } from '../components/ui'
+import { useAuth } from '../store/authStore'
+import { Card, Badge, Button, Icon } from '../components/ui'
 import { faNum, levelFromXp } from '../utils/helpers'
 
 const fadeUp = { initial: { opacity: 0, y: 16 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-60px' } }
 
 export default function About() {
+  const uid = useAuth((s) => s.currentUserId)
   const xp = useGame((s) => s.xp)
   const day = useGame((s) => s.day)
+  const loggedIn = !!uid
 
   return (
     <div className="space-y-8">
@@ -39,26 +42,43 @@ export default function About() {
               مهارت‌های تصمیم‌گیری و حل مسئله خود را تقویت می‌کنی و زبان انگلیسی‌ات را در بستر داستان و مأموریت‌های واقعی یاد می‌گیری.
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <Link to="/missions">
+              <Link to={loggedIn ? '/dashboard/missions' : '/auth/register'}>
                 <Button size="lg">
-                  شروع مأموریت
+                  <Icon name="Play" size={16} />
+                  {loggedIn ? 'شروع مأموریت' : 'ساخت حساب و شروع بازی'}
                 </Button>
               </Link>
-              <Link to="/language">
+              <Link to={loggedIn ? '/dashboard/language' : '/guide'}>
                 <Button size="lg" variant="secondary" className="!border-white/20 !bg-white/10 !text-white hover:!bg-white/20">
-                  آموزش زبان
+                  <Icon name="BookOpen" size={16} />
+                  {loggedIn ? 'آموزش زبان' : 'راهنمای بازی'}
                 </Button>
               </Link>
             </div>
             <div className="mt-8 flex justify-center gap-6 text-center">
-              <div>
-                <p className="text-xl font-black text-accent">{faNum(day)}</p>
-                <p className="text-[10px] text-white/55">روز فرماندهی شما</p>
-              </div>
-              <div>
-                <p className="text-xl font-black text-accent">{faNum(levelFromXp(xp))}</p>
-                <p className="text-[10px] text-white/55">سطح فرمانده شما</p>
-              </div>
+              {loggedIn ? (
+                <>
+                  <div>
+                    <p className="text-xl font-black text-accent">{faNum(day)}</p>
+                    <p className="text-[10px] text-white/55">روز فرماندهی شما</p>
+                  </div>
+                  <div>
+                    <p className="text-xl font-black text-accent">{faNum(levelFromXp(xp))}</p>
+                    <p className="text-[10px] text-white/55">سطح فرمانده شما</p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <p className="text-xl font-black text-accent">{faNum(8)}</p>
+                    <p className="text-[10px] text-white/55">شاخص زنده شهر</p>
+                  </div>
+                  <div>
+                    <p className="text-xl font-black text-accent">{faNum(6)}</p>
+                    <p className="text-[10px] text-white/55">مأموریت داستانی</p>
+                  </div>
+                </>
+              )}
               <div>
                 <p className="text-xl font-black text-accent">۲۱۴۹</p>
                 <p className="text-[10px] text-white/55">سال داستان</p>
@@ -90,24 +110,7 @@ export default function About() {
           <motion.div key={s.title} {...fadeUp} transition={{ duration: 0.4, delay: i * 0.08 }}>
             <Card className="h-full p-6">
               <div className="grid h-12 w-12 place-items-center rounded-2xl bg-accent/12 text-accent">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  {s.icon === 'Globe' && (
-                    <>
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                    </>
-                  )}
-                  {s.icon === 'Target' && (
-                    <>
-                      <circle cx="12" cy="12" r="10" />
-                      <circle cx="12" cy="12" r="6" />
-                      <circle cx="12" cy="12" r="2" />
-                    </>
-                  )}
-                  {s.icon === 'Sparkles' && (
-                    <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z" />
-                  )}
-                </svg>
+                <Icon name={s.icon} size={22} />
               </div>
               <h3 className="mt-4 text-lg font-black">{s.title}</h3>
               <p className="mt-2 text-sm leading-7 text-muted">{s.text}</p>
@@ -130,22 +133,20 @@ export default function About() {
               transition={{ duration: 0.45, delay: i * 0.08 }}
               whileHover={{ y: -6 }}
             >
-              <Card className="group overflow-hidden p-0">
-                <div className="relative h-64 overflow-hidden">
+              <Card className="group h-full overflow-hidden p-0">
+                {/* تصویر کامل — بدون برش، با ابعاد یکسان در همه کارت‌ها */}
+                <div className="relative aspect-[3/4] w-full overflow-hidden bg-navy/25">
                   <img
                     src={m.image}
                     alt={m.name}
                     loading="lazy"
-                    className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                    className="absolute inset-0 h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.04]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/30 to-transparent" />
-                  <div className="absolute bottom-3 right-4 left-4">
-                    <p className="text-lg font-black text-white">{m.name}</p>
-                    <p className="text-xs text-accent">{m.role}</p>
-                  </div>
                 </div>
                 <div className="p-5">
-                  <p className="text-sm leading-7 text-muted">{m.bio}</p>
+                  <h3 className="text-lg font-black">{m.name}</h3>
+                  <p className="mt-0.5 text-xs font-semibold text-accent">{m.role}</p>
+                  <p className="mt-3 text-sm leading-7 text-muted">{m.bio}</p>
                   <div className="mt-4 flex items-center gap-2">
                     <Badge tone="accent">تیم نوین بازی‌سازی</Badge>
                     <Badge tone="muted">۲۱۴۹</Badge>
@@ -157,19 +158,21 @@ export default function About() {
         </div>
       </section>
 
-      {/* فناوری */}
+      {/* دعوت به شروع */}
       <motion.div {...fadeUp} transition={{ duration: 0.4 }}>
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h3 className="font-black">زیرساخت فنی</h3>
+              <h3 className="font-black">آماده فرماندهی شهر هستید؟</h3>
               <p className="mt-1 max-w-2xl text-sm leading-7 text-muted">
-                ساخته‌شده با React، TypeScript و Vite؛ رابط کاربری کاملاً فارسی و راست‌به‌چپ با دو تم روشن و تاریک،
-                نقشه سه‌بعدی تعاملی با Three.js، مدیریت وضعیت با Zustand و معماری ماژولار آماده اتصال به Backend.
+                حساب بسازید، مأموریت نخست را شروع کنید و همین حالا مسیر بازسازی شهر را آغاز کنید.
               </p>
             </div>
-            <Link to="/">
-              <Button variant="outline">بازگشت به داشبورد</Button>
+            <Link to={loggedIn ? '/dashboard' : '/auth/login'}>
+              <Button variant="outline">
+                <Icon name="ChevronLeft" size={15} />
+                {loggedIn ? 'بازگشت به داشبورد' : 'ورود به بازی'}
+              </Button>
             </Link>
           </div>
         </Card>
