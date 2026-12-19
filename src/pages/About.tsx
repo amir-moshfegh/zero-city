@@ -121,42 +121,102 @@ export default function About() {
 
       {/* تیم */}
       <section>
-        <motion.div {...fadeUp} transition={{ duration: 0.4 }} className="mb-5 text-center">
-          <h2 className="text-2xl font-black">تیم ZERO CITY</h2>
-          <p className="mt-2 text-sm text-muted">سه متخصص که این تجربه را می‌سازند.</p>
-        </motion.div>
-        <div className="grid gap-5 md:grid-cols-3">
-          {TEAM.map((m, i) => (
-            <motion.div
-              key={m.id}
-              {...fadeUp}
-              transition={{ duration: 0.45, delay: i * 0.08 }}
-              whileHover={{ y: -6 }}
-            >
-              <Card className="group h-full overflow-hidden p-0">
-                {/* تصویر کامل — بدون برش، با ابعاد یکسان در همه کارت‌ها */}
-                <div className="relative aspect-[3/4] w-full overflow-hidden bg-navy/25">
-                  <img
-                    src={m.image}
-                    alt={m.name}
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.04]"
-                  />
-                </div>
-                <div className="p-5">
-                  <h3 className="text-lg font-black">{m.name}</h3>
-                  <p className="mt-0.5 text-xs font-semibold text-accent">{m.role}</p>
-                  <p className="mt-3 text-sm leading-7 text-muted">{m.bio}</p>
-                  <div className="mt-4 flex items-center gap-2">
-                    <Badge tone="accent">تیم نوین بازی‌سازی</Badge>
-                    <Badge tone="muted">۲۱۴۹</Badge>
-                  </div>
-                </div>
-              </Card>
-            </motion.div>
-          ))}
-        </div>
-      </section>
+  {/* عنوان بخش */}
+  <motion.div
+    {...fadeUp}
+    transition={{ duration: 0.4 }}
+    className="mb-5 text-center"
+  >
+    <h2 className="text-2xl font-black">تیم ZERO CITY</h2>
+    <p className="mt-2 text-sm text-muted">
+      سه متخصص که این تجربه را می‌سازند.
+    </p>
+  </motion.div>
+
+  {/* کارت‌های اعضای تیم */}
+  <div className="grid gap-5 md:grid-cols-3">
+    {TEAM.map((m, i) => (
+      <motion.div
+        key={m.id}
+        {...fadeUp}
+        transition={{ duration: 0.45, delay: i * 0.08 }}
+        whileHover={{ y: -6 }}
+      >
+        <Card className="group h-full overflow-hidden p-0">
+
+          {/* قاب تصاویر با ابعاد یکسان */}
+          <div className="group/image relative aspect-[3/4] w-full overflow-hidden bg-navy/25">
+
+            {/* تصویر عضو تیم */}
+            <img
+              src={m.image}
+              alt={m.name}
+              loading="lazy"
+              className="
+                absolute inset-0
+                h-full w-full
+                object-cover
+                transition-transform duration-700 ease-out
+                group-hover/image:scale-105
+              "
+            />
+
+            {/* افکت عبور نور شیشه‌ای */}
+            <div
+              className="
+                pointer-events-none
+                absolute inset-y-0
+                left-[-45%]
+                w-[35%]
+                -skew-x-12
+                opacity-0
+                bg-gradient-to-r
+                from-transparent
+                via-white/50
+                to-transparent
+                backdrop-blur-[2px]
+                mix-blend-screen
+                transition-all
+                duration-700
+                ease-in-out
+                group-hover/image:translate-x-[420%]
+                group-hover/image:opacity-100
+              "
+            />
+
+          </div>
+
+          {/* اطلاعات عضو تیم */}
+          <div className="p-5">
+            <h3 className="text-lg font-black">
+              {m.name}
+            </h3>
+
+            <p className="mt-0.5 text-xs font-semibold text-accent">
+              {m.role}
+            </p>
+
+            <p className="mt-3 text-sm leading-7 text-muted">
+              {m.bio}
+            </p>
+
+            {/* برچسب‌ها */}
+            <div className="mt-4 flex items-center gap-2">
+              <Badge tone="accent">
+                تیم نوین بازی‌سازی
+              </Badge>
+
+              <Badge tone="muted">
+                ۲۱۴۹
+              </Badge>
+            </div>
+          </div>
+
+        </Card>
+      </motion.div>
+    ))}
+  </div>
+</section>
 
       {/* دعوت به شروع */}
       <motion.div {...fadeUp} transition={{ duration: 0.4 }}>

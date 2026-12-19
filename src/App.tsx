@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import Layout from './components/layout/Layout'
 import PublicLayout from './components/layout/PublicLayout'
 import { ToastViewport } from './components/ui'
+import SoundFX from './components/SoundFX'
 import { useAuth } from './store/authStore'
 import { useEffect } from 'react'
 import { useGame } from './store/gameStore'
@@ -69,6 +70,7 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <ToastViewport />
+      <SoundFX />
     </>
   )
 }

@@ -1,13 +1,18 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { CHARACTERS, characterById } from '../data/characters'
 import { useGame } from '../store/gameStore'
 import { useUi } from '../store/uiStore'
+import { useAuth } from '../store/authStore'
 import type { Character, OptionQuality } from '../types'
 import {
   Icon, Card, Badge, Button, Modal, Avatar, ProgressBar, En,
 } from '../components/ui'
 import { cx, faNum } from '../utils/helpers'
+import { seededOrder } from '../utils/shuffle'
+import SmartImage from '../components/SmartImage'
+import SpeakButton from '../components/SpeakButton'
+import { playError, playPop, playSuccess } from '../utils/sound'
 
 interface ChatOption {
   text: string
@@ -145,6 +150,7 @@ function ChatModal({ character, onClose }: { character: Character; onClose: () =
   const state = useGame((s) => s.characters.find((c) => c.id === character.id))
   const interact = useGame((s) => s.interactCharacter)
   const pushToast = useUi((s) => s.pushToast)
+  const uid = useAuth((s) => s.currentUserId) ?? 'guest'
   const scenarios = SCENARIOS[character.id] ?? []
   const [scenarioIdx, setScenarioIdx] = useState(0)
   const [chosen, setChosen] = useState<number | null>(null)
@@ -153,11 +159,21 @@ function ChatModal({ character, onClose }: { character: Character; onClose: () =
   const scenario = scenarios[scenarioIdx]
   const trust = state?.trust ?? 50
 
+  // جابه‌جایی گزینه‌های گفت‌وگو: برای هر کاربر و هر موضوع جدا
+  const optionOrder = useMemo(
+    () => seededOrder(scenario?.options.length ?? 0, `chat:${uid}:${character.id}:${scenarioIdx}`),
+    [uid, character.id, scenarioIdx, scenario?.options.length],
+  )
+
   const pick = (idx: number) => {
     if (chosen !== null || !scenario) return
     setChosen(idx)
     interact(character.id, scenario.options[idx].quality)
-    const delta = scenario.options[idx].quality === 'best' ? 5 : scenario.options[idx].quality === 'ok' ? 2 : -4
+    const q = scenario.options[idx].quality
+    if (q === 'best') playSuccess()
+    else if (q === 'bad') playError()
+    else playPop()
+    const delta = q === 'best' ? 5 : q === 'ok' ? 2 : -4
     pushToast({
       title: `اعتماد ${character.name.split(' ')[0]} ${delta >= 0 ? '+' : ''}${delta}`,
       description: scenario.options[idx].feedback,
@@ -169,7 +185,14 @@ function ChatModal({ character, onClose }: { character: Character; onClose: () =
     <Modal open onClose={onClose} title={`گفت‌وگو با ${character.name}`} subtitle={`${character.role} — ${character.specialty}`} wide>
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Avatar name={character.name} gradient={character.color} size={46} />
+          <SmartImage
+            src={character.image}
+            alt={character.name}
+            fallbackIcon="User"
+            className="h-12 w-12 rounded-2xl border border-accent/25 object-cover"
+            fallbackClassName="h-12 w-12 rounded-2xl"
+            fallback={<Avatar name={character.name} gradient={character.color} size={46} />}
+          />
           <div>
             <p className="text-sm font-bold">{character.status}</p>
             <div className="mt-1 flex items-center gap-2">
@@ -206,13 +229,17 @@ function ChatModal({ character, onClose }: { character: Character; onClose: () =
 
       {scenario && (
         <div>
-          <div className="rounded-2xl border border-accent/25 bg-accent/5 p-4" dir="ltr">
-            <p className="text-left text-base font-semibold leading-8"><En>{scenario.message}</En></p>
+          <div className="rounded-2xl border border-accent/25 bg-accent/5 p-4">
+            <div className="flex items-start justify-between gap-3">
+              <p className="flex-1 text-left text-base font-semibold leading-8" dir="ltr"><En>{scenario.message}</En></p>
+              <SpeakButton text={scenario.message} className="px-2.5 py-2" />
+            </div>
           </div>
           {showTranslation && <p className="mt-2 text-sm leading-7 text-muted">{scenario.translation}</p>}
 
           <div className="mt-4 space-y-2.5">
-            {scenario.options.map((opt, idx) => {
+            {optionOrder.map((idx) => {
+              const opt = scenario.options[idx]
               const isChosen = chosen === idx
               const revealed = chosen !== null
               return (
@@ -289,7 +316,14 @@ export default function Citizens() {
             <motion.div key={c.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
               <Card hover className="flex h-full flex-col">
                 <div className="flex items-start gap-3">
-                  <Avatar name={c.name} gradient={c.color} size={52} />
+                  <SmartImage
+                    src={c.image}
+                    alt={c.name}
+                    fallbackIcon="User"
+                    className="h-14 w-14 rounded-2xl border border-accent/25 object-cover"
+                    fallbackClassName="h-14 w-14 rounded-2xl"
+                    fallback={<Avatar name={c.name} gradient={c.color} size={52} />}
+                  />
                   <div className="min-w-0 flex-1">
                     <h3 className="font-black">{c.name}</h3>
                     <p className="text-[11px] text-muted">{c.role} — {c.specialty}</p>

@@ -5,6 +5,7 @@ import { useGame } from '../store/gameStore'
 import { useAuth } from '../store/authStore'
 import { Card, SectionHeader, Button, ConfirmModal, Badge, Icon } from '../components/ui'
 import { cx } from '../utils/helpers'
+import { playClick, playError, playPop, playSuccess } from '../utils/sound'
 import type { ThemeMode } from '../types'
 
 const THEME_OPTIONS: { id: ThemeMode; label: string; desc: string; icon: string }[] = [
@@ -18,6 +19,8 @@ export default function SettingsPage() {
   const setTheme = useUi((s) => s.setTheme)
   const sidebarCollapsed = useUi((s) => s.sidebarCollapsed)
   const setSidebar = useUi((s) => s.setSidebar)
+  const soundEnabled = useUi((s) => s.soundEnabled)
+  const toggleSound = useUi((s) => s.toggleSound)
   const exportState = useGame((s) => s.exportState)
   const importState = useGame((s) => s.importState)
   const resetGame = useGame((s) => s.resetGame)
@@ -92,6 +95,43 @@ export default function SettingsPage() {
           >
             <span className={cx('absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all', sidebarCollapsed ? 'right-1' : 'right-6')} />
           </button>
+        </div>
+      </Card>
+
+      {/* صدا */}
+      <Card>
+        <SectionHeader
+          title="صدا و افکت‌ها"
+          subtitle="صدای هاور و کلیک در سراسر بازی. انتخاب شما در مرورگر ذخیره می‌شود."
+          icon="Volume2"
+        />
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <button
+            onClick={toggleSound}
+            className={cx('relative h-7 w-12 shrink-0 rounded-full transition', soundEnabled ? 'bg-accent/60' : 'bg-muted/30')}
+            aria-label={soundEnabled ? 'بی‌صدا کردن افکت‌های صوتی' : 'فعال کردن افکت‌های صوتی'}
+            aria-pressed={soundEnabled}
+          >
+            <span className={cx('absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all', soundEnabled ? 'right-1' : 'right-6')} />
+          </button>
+          <div>
+            <p className="text-sm font-semibold">{soundEnabled ? 'صداهای افکت فعال هستند' : 'صداهای افکت بی‌صدا هستند'}</p>
+            <p className="text-[11px] text-muted">هاور ملایم روی دکمه‌ها + صدای کلیک، موفقیت و خطا.</p>
+          </div>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          <Button variant="outline" size="sm" onClick={() => playClick(true)}>
+            <Icon name="Volume2" size={14} /> پیش‌نمایش کلیک
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => playSuccess(true)}>
+            <Icon name="Check" size={14} /> پیش‌نمایش موفقیت
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => playError(true)}>
+            <Icon name="AlertTriangle" size={14} /> پیش‌نمایش خطا
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => playPop(true)}>
+            <Icon name="Sparkles" size={14} /> پیش‌نمایش انتخاب
+          </Button>
         </div>
       </Card>
 

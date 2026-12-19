@@ -4,6 +4,7 @@ export const storageKeys = {
   auth: `${PREFIX}auth-v1`,
   theme: `${PREFIX}theme`,
   sidebar: `${PREFIX}sidebar`,
+  sound: `${PREFIX}sound`,
   game: (userId: string) => `${PREFIX}game:${userId}`,
 }
 

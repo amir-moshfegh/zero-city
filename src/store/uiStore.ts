@@ -7,27 +7,42 @@ interface UiState {
   theme: ThemeMode
   sidebarCollapsed: boolean
   mobileNavOpen: boolean
+  soundEnabled: boolean
   toasts: Toast[]
   setTheme: (t: ThemeMode) => void
   toggleSidebar: () => void
   setSidebar: (v: boolean) => void
   setMobileNav: (v: boolean) => void
+  toggleSound: () => void
+  setSoundEnabled: (v: boolean) => void
   pushToast: (t: Omit<Toast, 'id'>) => void
   dismissToast: (id: string) => void
 }
 
 const savedTheme = loadJSON<ThemeMode>(storageKeys.theme)
 const savedSidebar = loadJSON<boolean>(storageKeys.sidebar)
+const savedSound = loadJSON<boolean>(storageKeys.sound)
 
 export const useUi = create<UiState>((set) => ({
   theme: savedTheme ?? 'dark',
   sidebarCollapsed: savedSidebar ?? false,
   mobileNavOpen: false,
+  soundEnabled: savedSound ?? true,
   toasts: [],
 
   setTheme: (t) => {
     set({ theme: t })
     saveJSON(storageKeys.theme, t)
+  },
+  toggleSound: () =>
+    set((s) => {
+      const v = !s.soundEnabled
+      saveJSON(storageKeys.sound, v)
+      return { soundEnabled: v }
+    }),
+  setSoundEnabled: (v) => {
+    set({ soundEnabled: v })
+    saveJSON(storageKeys.sound, v)
   },
   toggleSidebar: () =>
     set((s) => {

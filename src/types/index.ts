@@ -68,6 +68,7 @@ export interface Character {
   status: string
   relations: { id: string; label: string }[]
   color: string // gradient key
+  image?: string // تصویر پرتره شخصیت
 }
 
 export interface CharacterState {
@@ -115,6 +116,7 @@ export interface Mission {
   steps: MissionStep[]
   characterId: string
   unlockAfter?: string
+  image?: string // تصویر مربوط به مأموریت
 }
 
 export interface MissionProgress {
@@ -171,6 +173,7 @@ export interface Dialogue {
   title: string
   titleFa: string
   lines: DialogueLine[]
+  image?: string // تصویر مربوط به مکالمه
 }
 
 export interface Exercise {
@@ -181,6 +184,7 @@ export interface Exercise {
   options: string[]
   answer: number
   explanation: string
+  image?: string // تصویر مفهوم سؤال
 }
 
 export interface TeamMember {

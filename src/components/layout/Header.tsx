@@ -34,6 +34,8 @@ export default function Header() {
   const user = useAuth(currentUser)
   const theme = useUi((s) => s.theme)
   const setTheme = useUi((s) => s.setTheme)
+  const soundEnabled = useUi((s) => s.soundEnabled)
+  const toggleSound = useUi((s) => s.toggleSound)
   const setMobileNav = useUi((s) => s.setMobileNav)
   const logout = useAuth((s) => s.logout)
   const events = useGame((s) => s.events)
@@ -80,6 +82,16 @@ export default function Header() {
             </div>
           </div>
         </div>
+
+        {/* صدای افکت */}
+        <button
+          onClick={toggleSound}
+          className="grid h-11 w-11 place-items-center rounded-xl border border-border/70 bg-surface/60 text-muted transition hover:text-text btn-focus"
+          aria-label={soundEnabled ? 'بی‌صدا کردن افکت‌های صوتی' : 'فعال کردن افکت‌های صوتی'}
+          title={soundEnabled ? 'بی‌صدا کردن افکت‌های صوتی' : 'فعال کردن افکت‌های صوتی'}
+        >
+          <Icon name={soundEnabled ? 'Volume2' : 'VolumeX'} size={18} />
+        </button>
 
         {/* تم */}
         <div className="relative">

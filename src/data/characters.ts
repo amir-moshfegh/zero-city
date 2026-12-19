@@ -3,6 +3,7 @@ import type { Character } from '../types'
 export const CHARACTERS: Character[] = [
   {
     id: 'alex',
+    image: '/characters/alex.jpg',
     name: 'الکس مورگان',
     role: 'مهندس ارشد',
     specialty: 'مهندسی انرژی و زیرساخت',
@@ -19,6 +20,7 @@ export const CHARACTERS: Character[] = [
   },
   {
     id: 'emma',
+    image: '/characters/emma.jpg',
     name: 'اما ویلسون',
     role: 'پزشک ارشد',
     specialty: 'بهداشت عمومی و تغذیه',
@@ -35,6 +37,7 @@ export const CHARACTERS: Character[] = [
   },
   {
     id: 'maya',
+    image: '/characters/maya.jpg',
     name: 'دکتر مایا',
     role: 'دانشمند محیط‌زیست',
     specialty: 'علوم محیط‌زیست و پایداری',
@@ -51,6 +54,7 @@ export const CHARACTERS: Character[] = [
   },
   {
     id: 'david',
+    image: '/characters/david.jpg',
     name: 'دیوید کلارک',
     role: 'مسئول امنیت',
     specialty: 'امنیت شهری و مدیریت بحران',
@@ -67,6 +71,7 @@ export const CHARACTERS: Character[] = [
   },
   {
     id: 'sara',
+    image: '/characters/sara.jpg',
     name: 'سارا اندرسون',
     role: 'نماینده شهروندان',
     specialty: 'کار اجتماعی و مشارکت شهروندی',

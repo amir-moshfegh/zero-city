@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useGame } from '../store/gameStore'
 import { useUi } from '../store/uiStore'
+import { useAuth } from '../store/authStore'
 import { MISSIONS, MISSION_CATEGORY_LABEL, missionById } from '../data/missions'
 import { characterById } from '../data/characters'
 import type { Mission, MissionCategory, OptionQuality } from '../types'
@@ -9,7 +10,11 @@ import {
   Icon, Card, Badge, Button, Modal, Avatar, ProgressBar, Tabs, EmptyState,
 } from '../components/ui'
 import EffectsChips from '../components/EffectsChips'
+import SmartImage from '../components/SmartImage'
+import SpeakButton from '../components/SpeakButton'
 import { cx, faNum } from '../utils/helpers'
+import { seededOrder } from '../utils/shuffle'
+import { playError, playPop, playSuccess } from '../utils/sound'
 
 const qualityStyle: Record<OptionQuality, { label: string; cls: string; icon: string }> = {
   best: { label: 'پاسخ عالی', cls: 'border-emerald-500/50 bg-emerald-500/10', icon: 'Check' },
@@ -22,6 +27,7 @@ function MissionPlayModal({ mission, onClose }: { mission: Mission; onClose: () 
   const mp = useGame((s) => s.missions[mission.id])
   const chooseOption = useGame((s) => s.chooseOption)
   const advanceMission = useGame((s) => s.advanceMission)
+  const uid = useAuth((s) => s.currentUserId) ?? 'guest'
   const [chosen, setChosen] = useState<number | null>(null)
   const [finished, setFinished] = useState(false)
   const [showTranslation, setShowTranslation] = useState(false)
@@ -32,11 +38,18 @@ function MissionPlayModal({ mission, onClose }: { mission: Mission; onClose: () 
     setShowTranslation(false)
   }, [mission.id])
 
-  if (!mp) return null
   const totalSteps = mission.steps.length
-  const isCompleted = mp.status === 'completed' || finished
-  const stepIndex = Math.min(mp.stepIndex, totalSteps - 1)
+  const stepIndex = mp ? Math.min(mp.stepIndex, totalSteps - 1) : 0
   const step = mission.steps[stepIndex]
+
+  // جابه‌جایی گزینه‌ها: برای هر کاربر و هر مرحله جدا، پاسخ درست همیشه اول نیست
+  const optionOrder = useMemo(
+    () => seededOrder(step?.options.length ?? 0, `mission:${uid}:${mission.id}:${stepIndex}`),
+    [uid, mission.id, stepIndex, step?.options.length],
+  )
+
+  if (!mp) return null
+  const isCompleted = mp.status === 'completed' || finished
   const character = characterById(step.characterId)
   const maxScore = totalSteps * 2
   const wasLast = stepIndex >= totalSteps - 1
@@ -45,6 +58,10 @@ function MissionPlayModal({ mission, onClose }: { mission: Mission; onClose: () 
     if (chosen !== null) return
     setChosen(idx)
     chooseOption(mission.id, idx)
+    const q = step.options[idx]?.quality
+    if (q === 'best') playSuccess()
+    else if (q === 'bad') playError()
+    else playPop()
   }
 
   const next = () => {
@@ -120,9 +137,29 @@ function MissionPlayModal({ mission, onClose }: { mission: Mission; onClose: () 
       ) : (
         /* ---------- گفت‌وگوی مأموریت ---------- */
         <div>
+          {/* تصویر مأموریت */}
+          <div className="mb-4 overflow-hidden rounded-2xl border border-accent/25">
+            <SmartImage
+              src={mission.image}
+              alt={mission.title}
+              fallbackIcon="Target"
+              className="h-44 w-full object-cover sm:h-56"
+              fallbackClassName="h-44 w-full sm:h-56"
+            />
+          </div>
+
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              {character && <Avatar name={character.name} gradient={character.color} size={44} />}
+              {character && (
+                <SmartImage
+                  src={character.image}
+                  alt={character.name}
+                  fallbackIcon="User"
+                  className="h-11 w-11 rounded-xl border border-accent/25 object-cover"
+                  fallbackClassName="h-11 w-11 rounded-xl"
+                  fallback={<Avatar name={character.name} gradient={character.color} size={44} />}
+                />
+              )}
               <div>
                 <p className="text-sm font-bold">{character?.name}</p>
                 <p className="text-[11px] text-muted">{character?.role}</p>
@@ -148,8 +185,13 @@ function MissionPlayModal({ mission, onClose }: { mission: Mission; onClose: () 
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.25 }}
             >
-              <div className="rounded-2xl border border-accent/25 bg-accent/5 p-4 sm:p-5" dir="ltr">
-                <p className="text-left text-base font-semibold leading-8 text-text sm:text-lg">{step.message}</p>
+              <div className="rounded-2xl border border-accent/25 bg-accent/5 p-4 sm:p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="flex-1 text-left text-base font-semibold leading-8 text-text sm:text-lg" dir="ltr">
+                    {step.message}
+                  </p>
+                  <SpeakButton text={step.message} className="px-2.5 py-2" />
+                </div>
               </div>
               <AnimatePresence>
                 {showTranslation && (
@@ -166,7 +208,8 @@ function MissionPlayModal({ mission, onClose }: { mission: Mission; onClose: () 
 
               {/* گزینه‌ها */}
               <div className="mt-5 space-y-2.5">
-                {step.options.map((opt, idx) => {
+                {optionOrder.map((idx) => {
+                  const opt = step.options[idx]
                   const isChosen = chosen === idx
                   const revealed = chosen !== null
                   const style = qualityStyle[opt.quality]
@@ -313,9 +356,29 @@ export default function Missions() {
                 transition={{ delay: i * 0.05, duration: 0.3 }}
               >
                 <Card className={cx('flex h-full flex-col', mp?.status === 'locked' && 'opacity-60')}>
+                  <div className="px-5 pt-5">
+                    <div className="overflow-hidden rounded-xl border border-accent/20">
+                      <SmartImage
+                        src={m.image}
+                        alt={m.title}
+                        fallbackIcon="Target"
+                        className="h-32 w-full object-cover sm:h-36"
+                        fallbackClassName="h-32 w-full sm:h-36"
+                      />
+                    </div>
+                  </div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3">
-                      {character && <Avatar name={character.name} gradient={character.color} size={42} />}
+                      {character && (
+                        <SmartImage
+                          src={character.image}
+                          alt={character.name}
+                          fallbackIcon="User"
+                          className="h-11 w-11 rounded-xl border border-accent/25 object-cover"
+                          fallbackClassName="h-11 w-11 rounded-xl"
+                          fallback={<Avatar name={character.name} gradient={character.color} size={42} />}
+                        />
+                      )}
                       <div>
                         <h3 className="font-bold leading-6">{m.title}</h3>
                         <p className="text-[11px] text-muted">{character?.name} • {character?.role}</p>

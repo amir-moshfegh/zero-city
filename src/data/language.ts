@@ -46,6 +46,7 @@ export const WORDS: Word[] = [
 export const DIALOGUES: Dialogue[] = [
   {
     id: 'dlg1',
+    image: '/exercises/e1.jpg',
     level: 1,
     title: 'Greeting a New Neighbour',
     titleFa: 'سلام کردن به همسایه جدید',
@@ -59,6 +60,7 @@ export const DIALOGUES: Dialogue[] = [
   },
   {
     id: 'dlg2',
+    image: '/missions/m2.jpg',
     level: 2,
     title: 'Requesting Help at the Clinic',
     titleFa: 'درخواست کمک در کلینیک',
@@ -72,6 +74,7 @@ export const DIALOGUES: Dialogue[] = [
   },
   {
     id: 'dlg3',
+    image: '/missions/m4.jpg',
     level: 3,
     title: 'Negotiating a Rescue Plan',
     titleFa: 'مذاکره درباره برنامه نجات',
@@ -88,7 +91,9 @@ export const DIALOGUES: Dialogue[] = [
 export const EXERCISES: Exercise[] = [
   // Level 1
   {
-    id: 'e1', level: 1,
+    id: 'e1',
+    image: '/exercises/e1.jpg',
+    level: 1,
     prompt: 'Choose the correct greeting: "______, how are you?"',
     promptFa: 'تحية مناسب را انتخاب کنید',
     options: ['Goodbye', 'Hello', 'Thanks', 'Sorry'],
@@ -96,7 +101,9 @@ export const EXERCISES: Exercise[] = [
     explanation: '«Hello» برای احوالپرسی استفاده می‌شود. «Goodbye» یعنی خداحافظی.',
   },
   {
-    id: 'e2', level: 1,
+    id: 'e2',
+    image: '/exercises/e2.jpg',
+    level: 1,
     prompt: '"My ______ lives next to me." — Which word is correct?',
     promptFa: 'کدام واژه مناسب است؟',
     options: ['neighbour', 'teacher', 'market', 'city'],
@@ -104,7 +111,9 @@ export const EXERCISES: Exercise[] = [
     explanation: '«Neighbour» یعنی همسایه؛ کسی که کنار شما زندگی می‌کند.',
   },
   {
-    id: 'e3', level: 1,
+    id: 'e3',
+    image: '/exercises/e3.jpg',
+    level: 1,
     prompt: '"We need clean ______ to drink." — Which word is correct?',
     promptFa: 'کدام واژه مناسب است؟',
     options: ['food', 'water', 'book', 'school'],
@@ -113,7 +122,9 @@ export const EXERCISES: Exercise[] = [
   },
   // Level 2
   {
-    id: 'e4', level: 2,
+    id: 'e4',
+    image: '/exercises/e4.jpg',
+    level: 2,
     prompt: '"Can you ______ the plan again?" — Which verb fits?',
     promptFa: 'کدام فعل مناسب است؟',
     options: ['explain', 'arrive', 'deliver', 'trust'],
@@ -121,7 +132,9 @@ export const EXERCISES: Exercise[] = [
     explanation: '«explain» یعنی توضیح دادن؛ برای درک مجدد برنامه مناسب است.',
   },
   {
-    id: 'e5', level: 2,
+    id: 'e5',
+    image: '/missions/m6.jpg',
+    level: 2,
     prompt: '"The rescue team will ______ soon." — Which verb fits?',
     promptFa: 'کدام فعل مناسب است؟',
     options: ['arrive', 'repair', 'suggest', 'describe'],
@@ -129,7 +142,9 @@ export const EXERCISES: Exercise[] = [
     explanation: '«arrive» یعنی رسیدن؛ تیم امداد به‌زودی می‌رسد.',
   },
   {
-    id: 'e6', level: 2,
+    id: 'e6',
+    image: '/missions/m3.jpg',
+    level: 2,
     prompt: '"The air is ______ in the industrial area." — Which adjective fits?',
     promptFa: 'کدام صفت مناسب است؟',
     options: ['polluted', 'friendly', 'silent', 'honest'],
@@ -138,7 +153,9 @@ export const EXERCISES: Exercise[] = [
   },
   // Level 3
   {
-    id: 'e7', level: 3,
+    id: 'e7',
+    image: '/missions/m4.jpg',
+    level: 3,
     prompt: '"We must ______ with the suppliers before Friday." — Which verb fits?',
     promptFa: 'کدام فعل مناسب است؟',
     options: ['negotiate', 'apologize', 'celebrate', 'memorize'],
@@ -146,7 +163,9 @@ export const EXERCISES: Exercise[] = [
     explanation: '«negotiate» یعنی مذاکره کردن؛ باید قبل از جمعه مذاکره کنیم.',
   },
   {
-    id: 'e8', level: 3,
+    id: 'e8',
+    image: '/missions/m2.jpg',
+    level: 3,
     prompt: '"Clean energy is a ______ solution for the future." — Which word fits?',
     promptFa: 'کدام واژه مناسب است؟',
     options: ['sustainable', 'temporary', 'expensive', 'dangerous'],
@@ -154,7 +173,9 @@ export const EXERCISES: Exercise[] = [
     explanation: '«sustainable» یعنی پایدار؛ انرژی پاک راه‌حلی پایدار برای آینده است.',
   },
   {
-    id: 'e9', level: 3,
+    id: 'e9',
+    image: '/missions/m2.jpg',
+    level: 3,
     prompt: '"Public health is our first ______." — Which word fits?',
     promptFa: 'کدام واژه مناسب است؟',
     options: ['priority', 'adventure', 'ceremony', 'argument'],

@@ -9,7 +9,7 @@ import {
   TrendingDown, MapPin, Eye, EyeOff, Lock, Award, BarChart3, Activity, ChevronDown,
   LayoutDashboard, Map, SlidersHorizontal, LogOut, Menu, Bell, Moon, Monitor, User,
   Mail, Filter, ChevronLeft, RefreshCw, CalendarDays, Send, HeartHandshake, ChevronRight,
-  Settings, LogIn, KeyRound,
+  Settings, LogIn, KeyRound, Volume2, VolumeX, Image as ImageIcon,
   LucideIcon, type LucideProps,
 } from 'lucide-react'
 import { cx } from '../utils/helpers'
@@ -24,7 +24,7 @@ const ICONS: Record<string, LucideIcon> = {
   TrendingDown, MapPin, Eye, EyeOff, Lock, Award, BarChart3, Activity, ChevronDown,
   LayoutDashboard, Map, SlidersHorizontal, LogOut, Menu, Bell, Moon, Monitor, User,
   Mail, Filter, ChevronLeft, RefreshCw, CalendarDays, Send, HeartHandshake, ChevronRight,
-  Settings, LogIn, KeyRound,
+  Settings, LogIn, KeyRound, Volume2, VolumeX, Image: ImageIcon,
 }
 
 export function Icon({ name, ...props }: { name: string } & LucideProps) {

@@ -1,11 +1,17 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useGame } from '../store/gameStore'
+import { useAuth } from '../store/authStore'
 import { WORDS, DIALOGUES, EXERCISES, MESSAGES, LANG_LEVEL_META } from '../data/language'
 import {
   Icon, Card, Badge, Button, Modal, Tabs, ProgressBar, EmptyState, En,
 } from '../components/ui'
 import { cx, faNum, langLevelFromXp } from '../utils/helpers'
+import { seededOrder } from '../utils/shuffle'
+import SmartImage from '../components/SmartImage'
+import SpeakButton from '../components/SpeakButton'
+import { playError, playSuccess } from '../utils/sound'
+import { CHARACTERS } from '../data/characters'
 
 export default function LanguageLearning() {
   const langXp = useGame((s) => s.langXp)
@@ -18,6 +24,7 @@ export default function LanguageLearning() {
   const answerExercise = useGame((s) => s.answerExercise)
   const readDialogue = useGame((s) => s.readDialogue)
   const readMessage = useGame((s) => s.readMessage)
+  const uid = useAuth((s) => s.currentUserId) ?? 'guest'
 
   const [tab, setTab] = useState('words')
   const [wordLevel, setWordLevel] = useState<number>(0)
@@ -30,6 +37,7 @@ export default function LanguageLearning() {
   const [exLevel, setExLevel] = useState<number>(0)
   const [picked, setPicked] = useState<Record<string, number>>({})
 
+  const characterByName = (name: string) => CHARACTERS.find((c) => c.name === name)
   const { current, next, progress } = langLevelFromXp(langXp)
   const totalAnswers = stats.correctAnswers + stats.wrongAnswers
   const accuracy = totalAnswers > 0 ? Math.round((stats.correctAnswers / totalAnswers) * 100) : 0
@@ -142,7 +150,10 @@ export default function LanguageLearning() {
                           <p className="text-lg font-black tracking-wide">{w.word}</p>
                           <p className="text-[11px] text-muted">{w.pos}</p>
                         </div>
-                        {levelBadge(w.level)}
+                        <div className="flex items-center gap-2">
+                          <SpeakButton text={w.word} size={14} className="px-2.5 py-1.5" />
+                          {levelBadge(w.level)}
+                        </div>
                       </div>
                       <p className="mt-2 text-sm font-semibold">{w.meaning}</p>
                       <button
@@ -160,7 +171,10 @@ export default function LanguageLearning() {
                             className="overflow-hidden"
                           >
                             <div className="mt-2 rounded-xl border border-border/60 bg-surface/50 p-3">
-                              <p className="text-xs font-semibold leading-6" dir="ltr"><En>{w.example}</En></p>
+                              <div className="flex items-start justify-between gap-2">
+                                <p className="flex-1 text-xs font-semibold leading-6" dir="ltr"><En>{w.example}</En></p>
+                                <SpeakButton text={w.example} size={12} className="px-2 py-1" />
+                              </div>
                               <p className="mt-1 text-[11px] leading-5 text-muted">{w.exampleFa}</p>
                             </div>
                           </motion.div>
@@ -193,7 +207,19 @@ export default function LanguageLearning() {
             const read = dialoguesRead.includes(d.id)
             return (
               <motion.div key={d.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
-                <Card hover className="flex h-full flex-col">
+                <Card hover className="flex h-full flex-col p-0">
+                  <div className="px-5 pt-5">
+                    <div className="overflow-hidden rounded-xl border border-accent/20">
+                      <SmartImage
+                        src={d.image}
+                        alt={d.titleFa}
+                        fallbackIcon="MessageSquare"
+                        className="h-32 w-full object-cover"
+                        fallbackClassName="h-32 w-full"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-start justify-between">
                     <div dir="ltr" className="text-left">
                       <p className="font-black"><En>{d.title}</En></p>
@@ -213,6 +239,7 @@ export default function LanguageLearning() {
                   <Button className="mt-3 w-full" variant={read ? 'secondary' : 'primary'} onClick={() => setDlgOpen(d.id)}>
                     <Icon name="MessageSquare" size={15} /> {read ? 'مرور دوباره' : 'شروع مکالمه'}
                   </Button>
+                  </div>
                 </Card>
               </motion.div>
             )
@@ -229,10 +256,18 @@ export default function LanguageLearning() {
                       <p className="font-black" dir="ltr"><En>{d.title}</En></p>
                       <p className="text-xs text-muted">{d.titleFa} — {LANG_LEVEL_META[d.level].book}</p>
                     </div>
-                    <Button size="sm" variant="ghost" onClick={() => setShowDlgFa((s) => ({ ...s, [d.id]: !showFa }))}>
-                      <Icon name={showFa ? 'EyeOff' : 'Eye'} size={14} />
-                      {showFa ? 'مخفی کردن ترجمه' : 'نمایش ترجمه'}
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <SpeakButton
+                        text={d.lines.map((l) => `${l.speaker}: ${l.en}`).join('. ')}
+                        size={14}
+                        className="px-3 py-2"
+                        label="گوش دادن"
+                      />
+                      <Button size="sm" variant="ghost" onClick={() => setShowDlgFa((s) => ({ ...s, [d.id]: !showFa }))}>
+                        <Icon name={showFa ? 'EyeOff' : 'Eye'} size={14} />
+                        {showFa ? 'مخفی کردن ترجمه' : 'نمایش ترجمه'}
+                      </Button>
+                    </div>
                   </div>
                   <div className="space-y-3">
                     {d.lines.map((l, j) => (
@@ -295,9 +330,22 @@ export default function LanguageLearning() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <div className="grid h-9 w-9 place-items-center rounded-xl bg-accent/12 text-accent">
-                        <Icon name="Globe" size={16} />
-                      </div>
+                      {(() => {
+                        const sender = characterByName(m.from)
+                        return sender ? (
+                          <SmartImage
+                            src={sender.image}
+                            alt={sender.name}
+                            fallbackIcon="User"
+                            className="h-10 w-10 rounded-xl border border-accent/25 object-cover"
+                            fallbackClassName="h-10 w-10 rounded-xl"
+                          />
+                        ) : (
+                          <div className="grid h-10 w-10 place-items-center rounded-xl bg-accent/12 text-accent">
+                            <Icon name="Globe" size={16} />
+                          </div>
+                        )
+                      })()}
                       <div>
                         <p className="text-sm font-bold">{m.from}</p>
                         <p className="text-[10px] text-muted">{m.fromRole}</p>
@@ -326,10 +374,13 @@ export default function LanguageLearning() {
                       <p className="font-black" dir="ltr"><En>{m.subject}</En></p>
                       <p className="text-xs text-muted">{m.from} — {m.fromRole}</p>
                     </div>
-                    <Button size="sm" variant="ghost" onClick={() => setShowMsgFa((v) => !v)}>
-                      <Icon name={showMsgFa ? 'EyeOff' : 'Eye'} size={14} />
-                      {showMsgFa ? 'مخفی کردن ترجمه' : 'نمایش ترجمه'}
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <SpeakButton text={m.text} size={14} className="px-3 py-2" label="گوش دادن" />
+                      <Button size="sm" variant="ghost" onClick={() => setShowMsgFa((v) => !v)}>
+                        <Icon name={showMsgFa ? 'EyeOff' : 'Eye'} size={14} />
+                        {showMsgFa ? 'مخفی کردن ترجمه' : 'نمایش ترجمه'}
+                      </Button>
+                    </div>
                   </div>
                   <div className="rounded-2xl border border-accent/25 bg-accent/5 p-4">
                     <p className="text-base font-semibold leading-8" dir="ltr"><En>{m.text}</En></p>
@@ -378,39 +429,61 @@ export default function LanguageLearning() {
                 const solved = exercises[ex.id]
                 const pickIdx = picked[ex.id]
                 const answered = pickIdx !== undefined
-                const isCorrect = answered && pickIdx === ex.answer
+                // ترتیب گزینه‌ها برای هر کاربر و هر تمرین جدا جابه‌جا می‌شود
+                const order = seededOrder(ex.options.length, `exercise:${uid}:${ex.id}`)
+                const correctPos = order.indexOf(ex.answer)
+                const isCorrect = answered && pickIdx === correctPos
                 return (
                   <motion.div key={ex.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
-                    <Card className="flex h-full flex-col">
+                    <Card className="flex h-full flex-col p-0">
+                      <div className="px-5 pt-5">
+                        <div className="overflow-hidden rounded-xl border border-accent/20">
+                          <SmartImage
+                            src={ex.image}
+                            alt={ex.promptFa}
+                            fallbackIcon="Target"
+                            className="h-32 w-full object-cover"
+                            fallbackClassName="h-32 w-full"
+                          />
+                        </div>
+                      </div>
+                      <div className="flex flex-1 flex-col p-5">
                       <div className="flex items-start justify-between gap-2">
                         <p className="font-bold leading-7" dir="ltr">
                           <En>{ex.prompt}</En>
                         </p>
                         {levelBadge(ex.level)}
                       </div>
-                      <p className="mt-1 text-[11px] text-muted">{ex.promptFa}</p>
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <p className="text-[11px] text-muted">{ex.promptFa}</p>
+                        <SpeakButton text={ex.prompt} size={13} className="px-2.5 py-1.5" />
+                      </div>
 
                       <div className="mt-3 grid gap-2">
-                        {ex.options.map((opt, idx) => {
-                          const isPicked = answered && pickIdx === idx
+                        {order.map((origIdx, pos) => {
+                          const opt = ex.options[origIdx]
+                          const isPicked = answered && pickIdx === pos
+                          const isAnswerPos = origIdx === ex.answer
                           return (
                             <button
-                              key={idx}
+                              key={origIdx}
                               disabled={answered && !!solved}
                               onClick={() => {
-                                setPicked((p) => ({ ...p, [ex.id]: idx }))
-                                answerExercise(ex.id, idx === ex.answer)
+                                setPicked((p) => ({ ...p, [ex.id]: pos }))
+                                answerExercise(ex.id, isAnswerPos)
+                                if (isAnswerPos) playSuccess()
+                                else playError()
                               }}
                               className={cx(
                                 'rounded-xl border px-3.5 py-2.5 text-left text-sm font-semibold transition btn-focus',
                                 !answered && 'border-border/70 bg-surface/50 hover:border-accent/50 hover:bg-accent/5',
-                                answered && !!solved && isPicked && (idx === ex.answer ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-500' : 'border-danger/50 bg-danger/10 text-danger'),
-                                answered && !solved && isPicked && (idx === ex.answer ? 'border-emerald-500/50 bg-emerald-500/10' : 'border-danger/50 bg-danger/10'),
+                                answered && !!solved && isPicked && (isAnswerPos ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-500' : 'border-danger/50 bg-danger/10 text-danger'),
+                                answered && !solved && isPicked && (isAnswerPos ? 'border-emerald-500/50 bg-emerald-500/10' : 'border-danger/50 bg-danger/10'),
                                 answered && !isPicked && 'opacity-60',
                               )}
                               dir="ltr"
                             >
-                              <span className="mr-2 text-xs text-muted">{faNum(idx + 1)}.</span>
+                              <span className="mr-2 text-xs text-muted">{faNum(pos + 1)}.</span>
                               <En>{opt}</En>
                             </button>
                           )
@@ -442,6 +515,7 @@ export default function LanguageLearning() {
                           <Badge tone="success"><Icon name="Check" size={11} /> تکمیل شده</Badge>
                         </div>
                       )}
+                      </div>
                     </Card>
                   </motion.div>
                 )
